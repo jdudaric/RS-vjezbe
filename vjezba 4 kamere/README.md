@@ -98,17 +98,17 @@ Prije drugog pokušaja čeka se 0,5 s, a prije trećeg 1 s. Svaki zahtjev na RO-
 
 | Prvi pokušaj 200 | Prvi pokušaj 429 | Retry-After |
 |---|---|---|
-| ... | ... | ... |
+| 119 | 41 | 30 s |
 
-(Upiši ishod iz ispisa koraka 4. Ako su svi zahtjevi uspjeli, zapiši i taj ishod.)
+Od 160 istodobnih zahtjeva 119 je pri prvom pokušaju dobilo 200, a 41 je odbijeno s 429. Poslužitelj u zaglavlju `Retry-After` vraća 30 (sekundi). Ukupno trajanje pokusa bilo je 0,63 s.
 
 ### 2.5 Automatsko čekanje nakon 429
 
-Klijent čita `Retry-After`, čeka toliko sekundi i ponavlja samo taj zahtjev ako je preostao pokušaj.
+Klijent čita `Retry-After`, čeka toliko sekundi i ponavlja samo taj zahtjev ako je preostao pokušaj. Pri ponovljenom pokusu opet je 41 zahtjev dobio 429, a svih 41 je nakon čekanja od 30 s uspjelo. Ukupno trajanje pokusa bilo je 30,77 s.
 
 | Odbijenih (429) | Naknadno uspjelo |
 |---|---|
-| ... | ... |
+| 41 | 41 |
 
 ## Primjer završnog izvještaja
 
@@ -117,8 +117,20 @@ Korak 2: PU-02 poteskoce s retryjem
   PU-02 pokusaj 1: status 503
   PU-02 pokusaj 2: status 200
   Konacni status: 200
+Korak 3: RO-02 poteskoce, timeout 1 s, backoff
+  RO-02 pokusaj 1: timeout
+  cekam 0.5 s prije pokusaja 2
+  RO-02 pokusaj 2: timeout
+  cekam 1.0 s prije pokusaja 3
+  RO-02 pokusaj 3: timeout
+  Konacni status: timeout
 Korak 4: 160 zahtjeva odjednom, bez cekanja na 429
-  Zahtjeva: 160
-  Prvi pokusaj 200: _, 429: _
-  Retry-After: _
+  Zahtjeva: 160, trajanje: 0.63 s
+  Prvi pokusaj 200: 119, 429: 41, ostalo: 0
+  Retry-After: ['30']
+Korak 5: 160 zahtjeva odjednom, s cekanjem Retry-After
+  Zahtjeva: 160, trajanje: 30.77 s
+  Prvi pokusaj 200: 119, 429: 41, ostalo: 0
+  Retry-After: ['30']
+  Od 41 odbijenih naknadno uspjelo: 41
 ```
