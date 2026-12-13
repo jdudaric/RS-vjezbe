@@ -13,9 +13,7 @@ async def dohvati_cinjenicu(klijent, broj_zahtjeva):
 
 async def main():
     async with aiohttp.ClientSession() as klijent:
-        tasks = [
-            asyncio.create_task(dohvati_cinjenicu(klijent, broj))
-            for broj in range(1, 6)
+        tasks = [asyncio.create_task(dohvati_cinjenicu(klijent, broj))for broj in range(1, 6)
         ]
         rezultati = await asyncio.gather(*tasks)
 
